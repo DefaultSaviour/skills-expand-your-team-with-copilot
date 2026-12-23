@@ -40,6 +40,9 @@ document.addEventListener("DOMContentLoaded", () => {
   let searchQuery = "";
   let currentDay = "";
   let currentTimeRange = "";
+  let sharedActivityName = new URLSearchParams(
+    window.location.hash.slice(1)
+  ).get("activity");
 
   // Authentication state
   let currentUser = null;
@@ -472,12 +475,24 @@ document.addEventListener("DOMContentLoaded", () => {
     Object.entries(filteredActivities).forEach(([name, details]) => {
       renderActivityCard(name, details);
     });
+
+    if (sharedActivityName) {
+      const sharedCard = Array.from(
+        activitiesList.querySelectorAll(".activity-card")
+      ).find((card) => card.dataset.activityName === sharedActivityName);
+
+      if (sharedCard) {
+        sharedCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        sharedActivityName = null;
+      }
+    }
   }
 
   // Function to render a single activity card
   function renderActivityCard(name, details) {
     const activityCard = document.createElement("div");
     activityCard.className = "activity-card";
+    activityCard.dataset.activityName = name;
 
     // Calculate spots and capacity
     const totalSpots = details.max_participants;
@@ -572,6 +587,44 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       </div>
     `;
+
+    const shareUrl = new URL(window.location.href);
+    shareUrl.hash = new URLSearchParams({ activity: name }).toString();
+    const shareText = `Check out ${name} at Mergington High School!\n${details.description}\nSchedule: ${formattedSchedule}`;
+    const shareActions = document.createElement("div");
+    shareActions.className = "activity-share-actions";
+
+    const shareLabel = document.createElement("span");
+    shareLabel.textContent = "Share:";
+    shareActions.appendChild(shareLabel);
+
+    const whatsappUrl = new URL("https://wa.me/");
+    whatsappUrl.searchParams.set(
+      "text",
+      `${shareText}\n${shareUrl.href}`
+    );
+
+    const facebookUrl = new URL("https://www.facebook.com/sharer/sharer.php");
+    facebookUrl.searchParams.set("u", shareUrl.href);
+    facebookUrl.searchParams.set("quote", shareText);
+
+    [
+      { name: "WhatsApp", url: whatsappUrl.href },
+      { name: "Facebook", url: facebookUrl.href },
+    ].forEach(({ name: platform, url }) => {
+      const shareLink = document.createElement("a");
+      shareLink.className = "share-button";
+      shareLink.href = url;
+      shareLink.target = "_blank";
+      shareLink.rel = "noopener noreferrer";
+      shareLink.textContent = platform;
+      shareLink.setAttribute("aria-label", `Share ${name} on ${platform}`);
+      shareActions.appendChild(shareLink);
+    });
+
+    activityCard
+      .querySelector(".activity-card-actions")
+      .appendChild(shareActions);
 
     // Add click handlers for delete buttons
     const deleteButtons = activityCard.querySelectorAll(".delete-participant");
