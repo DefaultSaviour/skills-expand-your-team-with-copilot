@@ -32,6 +32,23 @@
   --info-light: #d1ecf1;
 }
 
+body[data-theme="dark"] {
+  --primary: #a5b4fc;
+  --primary-light: #6366f1;
+  --primary-dark: #4338ca;
+  --background: #111827;
+  --surface: #1f2937;
+  --text-primary: #e5e7eb;
+  --text-secondary: #b0bec5;
+  --border: #374151;
+  --border-light: #303b4b;
+  --border-focus: #526078;
+  --success-light: #173a26;
+  --warning-light: #3b2e14;
+  --error-light: #3b1f24;
+  --info-light: #12343a;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -492,6 +509,13 @@ footer {
   border-radius: 20px 0 0 20px;
   font-size: 0.85rem;
   transition: all 0.3s ease;
+  background-color: var(--surface);
+  color: var(--text-primary);
+}
+
+input {
+  background-color: var(--surface);
+  color: var(--text-primary);
 }
 
 .search-box input:focus {
@@ -617,6 +641,9 @@ footer {
   position: absolute;
   top: 10px;
   right: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 #user-status {
@@ -663,4 +690,18 @@ footer {
 
 #logout-button:hover {
   background-color: rgba(255, 255, 255, 0.3);
+}
+
+body[data-theme="dark"] header,
+body[data-theme="dark"] button,
+body[data-theme="dark"] .category-filter.active,
+body[data-theme="dark"] .day-filter.active,
+body[data-theme="dark"] .time-filter.active,
+body[data-theme="dark"] .search-box button {
+  background-color: var(--primary-dark);
+}
+
+body[data-theme="dark"] .icon-button,
+body[data-theme="dark"] #logout-button {
+  background-color: rgba(255, 255, 255, 0.2);
 }
